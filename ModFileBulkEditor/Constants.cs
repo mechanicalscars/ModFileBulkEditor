@@ -7,7 +7,7 @@ namespace ModFileBulkEditor;
 
 public static class Constants
 {
-    public static readonly string Version = "1.9";
+    public static readonly string Version = "1.9.4";
 
     public static readonly string OutputPath = "E:\\FFXIVModsDT\\[Scar] Statues";
     public static readonly string DollOutputPath = "E:\\FFXIVModsDT\\[Scar] Statues - Dolls";
@@ -108,8 +108,11 @@ public static class Constants
     //static readonly uint fauxWindMultiplierKey = 1611594207;
     //static readonly uint FauxWindAmplitudeKey = 2815623008;
     public static readonly uint AlphaThresholdDivisorKey = 699138595;
+    public static readonly uint AlphaThresholdDivisorVertexAlphaKey = 2912215636;
 
-    public static readonly float AlphaThreshold = 0.75f;
+
+    public static readonly float AlphaThreshold = 1.1f;
+    public static readonly float AlphaThresholdDivsorVertexAlpha = 1.0f;
 
     public static readonly JsonSerializerOptions jsonSerializerOptions = new()
     {
@@ -222,14 +225,41 @@ public static class Constants
         { "chara/human/c1601/obj/face/f0007/material/mt_c1601f0007_fac_a.mtrl", "chara\\human\\c1601\\obj\\face\\f0107\\material\\mt_c1601f0107_fac_a.mtrl" },
         { "chara/human/c1601/obj/face/f0008/material/mt_c1601f0008_fac_a.mtrl", "chara\\human\\c1601\\obj\\face\\f0108\\material\\mt_c1601f0108_fac_a.mtrl" },
         { "chara/human/c1601/obj/face/f0108/material/mt_c1601f0108_fac_b.mtrl", "chara\\human\\c1601\\obj\\face\\f0008\\material\\mt_c1601f0008_fac_b.mtrl" },
+        { "chara/human/c1601/obj/body/b0001/material/v0002/mt_c1601b0001_a.mtrl","chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_a.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0003/mt_c1601b0001_a.mtrl","chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_a.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0004/mt_c1601b0001_a.mtrl","chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_a.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0005/mt_c1601b0001_a.mtrl","chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_a.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0002/mt_c1601b0001_bibo.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_bibo.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0003/mt_c1601b0001_bibo.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_bibo.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0004/mt_c1601b0001_bibo.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_bibo.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0005/mt_c1601b0001_bibo.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_bibo.mtrl"},
+        { "chara/human/c1601/obj/tail/t0001/material/v0002/mt_c1601t0001_a.mtrl", "chara\\human\\c1601\\obj\\tail\\t0001\\material\\v0001\\mt_c1601t0001_a.mtrl"},
+        { "chara/human/c1601/obj/tail/t0001/material/v0003/mt_c1601t0001_a.mtrl", "chara\\human\\c1601\\obj\\tail\\t0001\\material\\v0001\\mt_c1601t0001_a.mtrl"},
+        { "chara/human/c1601/obj/tail/t0001/material/v0004/mt_c1601t0001_a.mtrl", "chara\\human\\c1601\\obj\\tail\\t0001\\material\\v0001\\mt_c1601t0001_a.mtrl"},
+        { "chara/human/c1601/obj/tail/t0001/material/v0005/mt_c1601t0001_a.mtrl", "chara\\human\\c1601\\obj\\tail\\t0001\\material\\v0001\\mt_c1601t0001_a.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0002/mt_c1601b0001_b.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_b.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0003/mt_c1601b0001_b.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_b.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0004/mt_c1601b0001_b.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_b.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0005/mt_c1601b0001_b.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_b.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0002/mt_c1601b0001_tre_trans.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_tre_trans.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0003/mt_c1601b0001_tre_trans.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_tre_trans.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0004/mt_c1601b0001_tre_trans.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_tre_trans.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0005/mt_c1601b0001_tre_trans.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_tre_trans.mtrl"},
+        { "chara/human/c1401/obj/body/b0101/material/v0001/mt_c1401b0101_tre_trans.mtrl", "chara\\human\\c1401\\obj\\body\\b0001\\material\\v0001\\mt_c1401b0001_tre_trans.mtrl"},
+        { "chara/human/c1401/obj/body/b0101/material/v0001/mt_c1401b0101_hotdog.mtrl", "chara\\human\\c1401\\obj\\body\\b0001\\material\\v0001\\mt_c1401b0001_hotdog.mtrl"},
+        { "chara/human/c1601/obj/body/b0001/material/v0002/mt_c1601b0001_hotdog.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_hotdog.mtrl" },
+        { "chara/human/c1601/obj/body/b0001/material/v0003/mt_c1601b0001_hotdog.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_hotdog.mtrl" },
+        { "chara/human/c1601/obj/body/b0001/material/v0004/mt_c1601b0001_hotdog.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_hotdog.mtrl" },
+        { "chara/human/c1601/obj/body/b0001/material/v0005/mt_c1601b0001_hotdog.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_hotdog.mtrl" }
      };
 
     public static readonly Dictionary<string, string> additionalDollMappings = new() {
-        {"chara/human/c1601/obj/body/b0001/material/v0002/mt_c1601b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
         {"chara/human/c0201/obj/body/b0001/material/v0001/mt_c0201b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
         {"chara/human/c0401/obj/body/b0001/material/v0001/mt_c0401b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
         {"chara/human/c1401/obj/body/b0001/material/v0001/mt_c1401b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
         {"chara/human/c1401/obj/body/b0101/material/v0001/mt_c1401b0101_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
+        {"chara/human/c1601/obj/body/b0001/material/v0002/mt_c1601b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
+        {"chara/human/c1601/obj/body/b0001/material/v0003/mt_c1601b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
         {"chara/human/c1601/obj/body/b0001/material/v0004/mt_c1601b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
         {"chara/human/c1601/obj/body/b0001/material/v0005/mt_c1601b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
         {"chara/human/c1801/obj/body/b0001/material/v0001/mt_c1801b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
@@ -245,7 +275,11 @@ public static class Constants
         //{"chara/human/c0201/obj/body/b0001/texture//c0201b0001_norm.tex", "chara\\human\\c0401\\obj\\body\\b0001\\texture\\c0401b0001_norm.tex"},
     };
 
-    public static readonly string StatueModDescription = "Statues for All!\n" +
+    public static readonly string StatueModDescription = "Statues for All*!\n" +
+        "Works with:\n " +
+        "- Bibo and gen3 Based materials\n" +
+        "- Tre's extra Hotdog options ( https://heliosphere.app/mod/ftaxs2xnvh7d75v2yvwf0tmsb4 )\n" +
+        "- Cultist's YAS YAP ( https://heliosphere.app/mod/yenis ) \n" +
         "Minor Bug:\n" +
         "If you run into shadows (example: Vanilla Small Clothes or Galatea Bustier), \n" +
         "that is unfortunately a side effect of swapping the shaders from skin to character. \n" +

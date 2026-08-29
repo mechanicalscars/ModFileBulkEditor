@@ -2,18 +2,18 @@
 
 public class ModFileBulkEditorMain
 {
-    private static readonly List<(string, string, MaterialConvertor?, TextureConvertor?)> FoldersAndConvertors = [
-        (Constants.StoneMarbleFolder, Constants.MaterialsFolder, MaterialConvertors.TurnMaterialStoneMarble, null),
-        (Constants.StoneMatteFolder, Constants.MaterialsFolder, MaterialConvertors.TurnMaterialStoneMatte, null),
-        (Constants.GoldFolder, Constants.MaterialsFolder, MaterialConvertors.TurnMaterialGold, null),
-        (Constants.JadeFolder, Constants.MaterialsFolder, MaterialConvertors.TurnMaterialJade, null),
-        (Constants.LatexFolder,Constants.MaterialsFolder, MaterialConvertors.TurnMaterialWhiteLatex, null),
-        (Constants.LatexDyeableFolder, Constants.MaterialsFolder, MaterialConvertors.TurnMaterialWhiteDyeableLatex, null),
+    private static readonly List<(string, MaterialConvertor?, TextureConvertor?)> FoldersAndConvertors = [
+        (Constants.StoneMarbleFolder, MaterialConvertors.TurnMaterialStoneMarble, null),
+        (Constants.StoneMatteFolder, MaterialConvertors.TurnMaterialStoneMatte, null),
+        (Constants.GoldFolder, MaterialConvertors.TurnMaterialGold, null),
+        (Constants.JadeFolder, MaterialConvertors.TurnMaterialJade, null),
+        (Constants.LatexFolder, MaterialConvertors.TurnMaterialWhiteLatex, null),
+        (Constants.LatexDyeableFolder, MaterialConvertors.TurnMaterialWhiteDyeableLatex, null),
     ];
 
-    private static readonly List<(string, string, MaterialConvertor?, TextureConvertor?)> SeeThroughFolders = [
-        (Constants.IceFolder, Constants.MaterialsFolder, MaterialConvertors.TurnMaterialIce, null),
-        (Constants.HologramFolder, Constants.MaterialsFolder, MaterialConvertors.TurnMaterialHologram, null)
+    private static readonly List<(string, MaterialConvertor?, TextureConvertor?)> SeeThroughFolders = [
+        (Constants.IceFolder, MaterialConvertors.TurnMaterialIce, null),
+        (Constants.HologramFolder, MaterialConvertors.TurnMaterialHologram, null)
     ];
 
     public static void Main(string[] args)
@@ -24,8 +24,8 @@ public class ModFileBulkEditorMain
         var dollMetaFile = new Models.PenumbraMetaFile() { Name = "[Scar] Statues - Doll Addon", Author = "Scar", Version = Constants.Version };
         CreateMod(dollMetaFile, Constants.InputPath, Constants.DollOutputPath, Constants.DollMaterialFolder, [Constants.ScarFolder], Constants.additionalDollMappings);
 
-        var iceMetaFile = new Models.PenumbraMetaFile() { Name = "[Scar] Statues - Ice Addon", Author = "Scar", Version = Constants.Version };
-        CreateIceMod(iceMetaFile, Constants.InputPath, Constants.IceOutputPath, Constants.MaterialsFolder, Constants.NormalsFolder, Constants.additionalMaterialMappings, Constants.additionalNormalIceMappings);
+        //var iceMetaFile = new Models.PenumbraMetaFile() { Name = "[Scar] Statues - Ice Addon", Author = "Scar", Version = Constants.Version };
+        //CreateIceMod(iceMetaFile, Constants.InputPath, Constants.IceOutputPath, Constants.MaterialsFolder, Constants.NormalsFolder, Constants.additionalMaterialMappings, Constants.additionalNormalIceMappings);
     }
 
     private static void CreateMod(
@@ -43,7 +43,7 @@ public class ModFileBulkEditorMain
             InputPath,
             OutputPath);
 
-        modCreator.CovertDirectories(FoldersAndConvertors);
+        modCreator.CovertDirectories(FoldersAndConvertors, MaterialFolder);
         modCreator.CopyDirectories(copyFolders);
         modCreator.WriteMetaAndDefaultFiles(metaFile);
         modCreator.WriteFileRedirections(MaterialFolder, additionalMaterialMappings);
@@ -65,7 +65,7 @@ public class ModFileBulkEditorMain
             InputPath,
             outputPath);
 
-        modCreator.CovertDirectories(SeeThroughFolders);
+        modCreator.CovertDirectories(SeeThroughFolders, materialsFolderName);
 
         var normalsInputPath = Path.Combine(InputPath, normalMapsFolderName);
         var normalsOutputPath = Path.Combine(outputPath, normalMapsFolderName);

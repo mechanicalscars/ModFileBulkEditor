@@ -100,6 +100,8 @@ public class MaterialConvertors
         MtrlFile material = new(file);
         material = MetaDataConversion(material, shdrPk);
 
+        EditConstantValue(material, shdrPk, Constants.AlphaThresholdDivisorKey, Constants.AlphaThreshold);
+
         IColorTable? Table = material.Table;
         if (Table is ColorTable table)
         {
@@ -120,6 +122,8 @@ public class MaterialConvertors
         byte[] file = File.ReadAllBytes(inputFile.FullName);
         MtrlFile material = new(file);
         material = MetaDataConversion(material, shdrPk);
+
+        EditConstantValue(material, shdrPk, Constants.AlphaThresholdDivisorKey, Constants.AlphaThreshold);
 
         IColorTable? Table = material.Table;
         if (Table is ColorTable table)
@@ -200,7 +204,6 @@ public class MaterialConvertors
         material.GetOrAddShaderKey(Constants.shaderVertexModeKey, Constants.vertexModeMulti);
         material.GetOrAddShaderKey(Constants.shaderTextureModeKey, Constants.textureModeCompatability);
 
-
         var normalPath = Utils.GetSamplerTexturePath(material, ShpkFile.NormalSamplerId);
         // Assumes, Naively, that normals are only ever in the form x_norm.tex or x_n.tex .
         var diffusePath = normalPath.Contains("_norm.tex") ? normalPath.Replace("norm.tex", "base.tex") : normalPath.Replace("_n.tex", "_d.tex");
@@ -210,7 +213,6 @@ public class MaterialConvertors
         Utils.SetSamplerTexturePath(material, ShpkFile.DiffuseSamplerId, diffusePath);
         Utils.SetSamplerTexturePath(material, ShpkFile.IndexSamplerId, indexPath);
         Utils.SetSamplerTexturePath(material, ShpkFile.MaskSamplerId, maskPath);
-        EditConstantValue(material, shdrPk, Constants.AlphaThresholdDivisorKey, Constants.AlphaThreshold);
 
         return material;
     }

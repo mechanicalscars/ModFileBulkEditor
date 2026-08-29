@@ -7,19 +7,19 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<Reference Include="DirectXTexC">
-			<HintPath>$(AppData)\XIVLauncher\installedPlugins\Penumbra\1.6.1.10\DirectXTexC.dll</HintPath>
+			<HintPath>$(AppData)\XIVLauncher\installedPlugins\Penumbra\1.6.1.12\DirectXTexC.dll</HintPath>
 		</Reference>
 		<Reference Include="OtterTex">
-			<HintPath>$(AppData)\XIVLauncher\installedPlugins\Penumbra\1.6.1.10\OtterTex.dll</HintPath>
+			<HintPath>$(AppData)\XIVLauncher\installedPlugins\Penumbra\1.6.1.12\OtterTex.dll</HintPath>
 		</Reference>
 		<Reference Include="Penumbra.GameData">
-			<HintPath>$(AppData)\XIVLauncher\installedPlugins\Penumbra\1.6.1.10\Penumbra.GameData.dll</HintPath>
+			<HintPath>$(AppData)\XIVLauncher\installedPlugins\Penumbra\1.6.1.12\Penumbra.GameData.dll</HintPath>
 		</Reference>
 		<Reference Include="Penumbra">
-			<HintPath>$(AppData)\XIVLauncher\installedPlugins\Penumbra\1.6.1.10\Penumbra.dll</HintPath>
+			<HintPath>$(AppData)\XIVLauncher\installedPlugins\Penumbra\1.6.1.12\Penumbra.dll</HintPath>
 		</Reference>
 		<Reference Include="Luna">
-			<HintPath>$(AppData)\XIVLauncher\installedPlugins\Penumbra\1.6.1.10\Luna.dll</HintPath>
+			<HintPath>$(AppData)\XIVLauncher\installedPlugins\Penumbra\1.6.1.12\Luna.dll</HintPath>
 		</Reference>
 		<Reference Include="Lumina">
 			<HintPath>$(AppData)\XIVLauncher\addon\Hooks\dev\Lumina.dll</HintPath>

@@ -25,9 +25,9 @@ public class ModFileCreator
         fileCreator = new(outputPath, true);
     }
 
-    public void CovertDirectories(List<(string, string, MaterialConvertor?, TextureConvertor?)> FoldersAndConvertors)
+    public void CovertDirectories(List<(string, MaterialConvertor?, TextureConvertor?)> FoldersAndConvertors, string groupFolder)
     {
-        foreach ((var optionFolder, var groupFolder, var materialConvertor, var textureConvertor) in FoldersAndConvertors)
+        foreach ((var optionFolder, var materialConvertor, var textureConvertor) in FoldersAndConvertors)
         {
             var groupInputPath = Path.Combine(InputPath, groupFolder);
             var groupOutputPath = Path.Combine(OutputPath, groupFolder);
