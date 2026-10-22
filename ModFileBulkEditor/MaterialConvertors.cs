@@ -71,6 +71,25 @@ public class MaterialConvertors
         File.WriteAllBytes(outputFilePath, material.Write());
     }
 
+    public static void TurnMaterialIron(FileInfo inputFile, ShpkFile shdrPk, string outputFilePath)
+    {
+        byte[] file = File.ReadAllBytes(inputFile.FullName);
+        MtrlFile material = new(file);
+        material = MetaDataConversion(material, shdrPk);
+
+        IColorTable? Table = material.Table;
+        if (Table is ColorTable table)
+        {
+            table[30].DiffuseColor = Constants.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? Constants.ironDarkerHalfColour : Constants.ironHalfColor;
+            table[30].SpecularColor = Constants.whiteHalfColor;
+            table[30].Roughness = (Half)0.15;
+            table[30].Metalness = (Half)1;
+            table[30].Scalar11 = (Half)1.0;
+        }
+
+        File.WriteAllBytes(outputFilePath, material.Write());
+    }
+
     public static void TurnMaterialJade(FileInfo inputFile, ShpkFile shdrPk, string outputFilePath)
     {
         byte[] file = File.ReadAllBytes(inputFile.FullName);

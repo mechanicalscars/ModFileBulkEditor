@@ -6,9 +6,9 @@ public class ModFileBulkEditorMain
         (Constants.StoneMarbleFolder, MaterialConvertors.TurnMaterialStoneMarble, null),
         (Constants.StoneMatteFolder, MaterialConvertors.TurnMaterialStoneMatte, null),
         (Constants.GoldFolder, MaterialConvertors.TurnMaterialGold, null),
+        (Constants.IronFolder, MaterialConvertors.TurnMaterialIron, null),
         (Constants.JadeFolder, MaterialConvertors.TurnMaterialJade, null),
         (Constants.LatexFolder, MaterialConvertors.TurnMaterialWhiteLatex, null),
-        (Constants.LatexDyeableFolder, MaterialConvertors.TurnMaterialWhiteDyeableLatex, null),
     ];
 
     private static readonly List<(string, MaterialConvertor?, TextureConvertor?)> SeeThroughFolders = [

@@ -32,10 +32,10 @@ public static class Constants
 
     public static readonly string JadeFolder = "Jade";
     public static readonly string GoldFolder = "Gold";
+    public static readonly string IronFolder = "Iron";
     public static readonly string StoneMarbleFolder = "Stone (Marble)";
     public static readonly string StoneMatteFolder = "Stone (Matte)";
     public static readonly string LatexFolder = "Latex";
-    public static readonly string LatexDyeableFolder = "Latex (Dyeable)";
     public static readonly string IceFolder = "Ice";
     public static readonly string HologramFolder = "Hologram";
 
@@ -76,7 +76,7 @@ public static class Constants
         (diffuseGraniteName, ScarGranitex4TexturePath, ScarGraniteTexturePath),
         (diffuseWhiteName, WhiteTexturePath, WhiteTexturePath),
         (diffuseBlackName, BlackTexturePath, BlackTexturePath),
-        (diffuseIceName, IceTexturePath, IceTexturePath)
+        //(diffuseIceName, IceTexturePath, IceTexturePath)
     ];
 
     public static readonly string vanillaNormalsOptionName = "Massaged Normals";
@@ -89,6 +89,8 @@ public static class Constants
 
     public static readonly HalfColor goldHalfColor = Utils.getHalfColorFromRGB(245, 200, 65);
     public static readonly HalfColor goldDarkerHalfColour = Utils.getHalfColorFromRGB(110, 86, 38);
+    public static readonly HalfColor ironHalfColor = Utils.getHalfColorFromRGB(187, 187, 187);
+    public static readonly HalfColor ironDarkerHalfColour = Utils.getHalfColorFromRGB(153, 153, 153);
     public static readonly HalfColor whiteHalfColor = Utils.getHalfColorFromRGB(255, 255, 255);
     public static readonly HalfColor whiteDarkerHalfColor = Utils.getHalfColorFromRGB(180, 180, 180);
     public static readonly HalfColor jadeHalfDiffuseColour = Utils.getHalfColorFromRGB(50, 131, 99);
