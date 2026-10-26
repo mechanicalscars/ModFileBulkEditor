@@ -1,21 +1,38 @@
 using Penumbra.GameData.Structs;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 
+namespace ModFileBulkEditor.Constants;
 
-namespace ModFileBulkEditor;
-
-public static class Constants
+public static class ModAuthor
 {
-    public static readonly string Version = "1.9.4";
+    public static readonly string Author = "Scar";
+    public static readonly string Version = "1.10.0";
+    public static readonly string metaOutputJSONFile = "meta.json";
+    public static readonly int ModFileVersin = 4;
 
-    public static readonly string OutputPath = "E:\\FFXIVModsDT\\[Scar] Statues";
+    public static readonly string FemaleOutputPath = "E:\\FFXIVModsDT\\[Scar] Statues";
     public static readonly string DollOutputPath = "E:\\FFXIVModsDT\\[Scar] Statues - Dolls";
     public static readonly string IceOutputPath = "E:\\FFXIVModsDT\\[Scar] Statues - Ice";
     public static readonly string InputPath = "E:\\ScarMods\\Statues";
 
     public static readonly string CharacterShaderPath = "E:\\ScarMods\\Statues\\character.shpk";
 
+    public static readonly string StatueModDescription = "Statues for All*!\n" +
+        "Works with:\n " +
+        "- Bibo and gen3 Based materials\n" +
+        "- Tre's extra Hotdog options ( https://heliosphere.app/mod/ftaxs2xnvh7d75v2yvwf0tmsb4 )\n" +
+        "- Cultist's YAS YAP ( https://heliosphere.app/mod/yenis ) \n\n" +
+        "If you want to create your own mods and still reference the same textures, " +
+        "the paths \"scar/texture/statue.tex\" and \"scar/texture/statue_x4.tex\" will be active in the \"Other Textures\" Option as hooks for you to use for diffuse textures, " +
+        "and there is an option for custom textures.\n\n" +
+        "Minor Bug:\n" +
+        "If you run into shadows (example: Vanilla Small Clothes or Galatea Bustier), \n" +
+        "that is unfortunately a side effect of swapping the shaders from skin to character. \n" +
+        "To fix that, you will have to remove the vertex colours on the 3D model on a case by case basis. Might be better just to find an upscale somewhere, apologies.\n" +
+        "In addition, face paints do not play nicely with the character shader, so please remove them and your vanilla facial tattoos (other facial features should still work though).";
+}
+
+public static class Folders
+{
     public static readonly string ModelsFolder = "Model";
     public static readonly string MaterialsFolder = "Material";
     public static readonly string NormalsFolder = "Normal";
@@ -27,9 +44,6 @@ public static class Constants
     public static readonly string baseTexturesGroupName = "Textures";
     public static readonly string requiredFilesGroupName = "Files";
 
-    public static readonly string metaOutputJSONFile = "meta.json";
-    public static readonly string defaultOutputJSONFile = "default_mod.json";
-
     public static readonly string JadeFolder = "Jade";
     public static readonly string GoldFolder = "Gold";
     public static readonly string IronFolder = "Iron";
@@ -38,20 +52,28 @@ public static class Constants
     public static readonly string LatexFolder = "Latex";
     public static readonly string IceFolder = "Ice";
     public static readonly string HologramFolder = "Hologram";
+}
 
+public static class ModOptions
+{
+    public static readonly Dictionary<int, string> PageNames = new(){ 
+        { 0, "Materials and Textures" }, 
+        { 1, "Required Files" } };
     public static readonly string ScarStoneTexturePath = "scar\\texture\\stone_lighter.tex";
     public static readonly string ScarStonex4TexturePath = "scar\\texture\\stone_lighter_x4.tex";
     public static readonly string ScarStoneDarkerTexturePath = "scar\\texture\\stone_darker.tex";
     public static readonly string ScarStoneDarkerx4TexturePath = "scar\\texture\\stone_darker_x4.tex";
     public static readonly string ScarGraniteTexturePath = "scar\\texture\\granite.tex";
     public static readonly string ScarGranitex4TexturePath = "scar\\texture\\granite_x4.tex";
+    public static readonly string ScarCustomTexturePath = "scar\\texture\\custom.tex";
+    public static readonly string ScarCustomx4TexturePath = "scar\\texture\\custom_x4.tex";
     public static readonly string SmoothNomalsTexturePath = "scar\\texture\\smooth_normal.tex";
     public static readonly string IceTexturePath = "scar\\texture\\ice.tex";
 
     public static readonly string WhiteTexturePath = "chara\\common\\texture\\white.tex";
     public static readonly string BlackTexturePath = "chara\\common\\texture\\black.tex";
 
-    public static readonly string[] X4TextureSubpaths = ["_fac_base", "hir_a", "_etc_", "_acc_"];
+    public static readonly string[] X4TextureSubpaths = ["_fac_base", "hir_a", "_etc_", "_acc_", "_x4"];
     public static readonly string[] AccentMaterialSubpaths = ["_etc_", "_acc_", "_fac_b"];
     public static readonly string[] SmoothIgnoringSubPaths = ["/hair/", "/tail/", "/zear/", "/face/", "/eye/"];
 
@@ -68,15 +90,22 @@ public static class Constants
     public static readonly string diffuseGraniteName = "Granite";
     public static readonly string diffuseWhiteName = "Pure White";
     public static readonly string diffuseBlackName = "Pure Black";
+    public static readonly string diffuseCustomName = "Custom Texture";
     public static readonly string diffuseIceName = "Ice";
 
     public static readonly List<(string, string, string)> diffuseMappings = [
-    (diffuseMarbleName, ScarStonex4TexturePath, ScarStoneTexturePath),
+        (diffuseMarbleName, ScarStonex4TexturePath, ScarStoneTexturePath),
         (diffuseDarkMarbleName, ScarStoneDarkerx4TexturePath, ScarStoneDarkerTexturePath),
         (diffuseGraniteName, ScarGranitex4TexturePath, ScarGraniteTexturePath),
         (diffuseWhiteName, WhiteTexturePath, WhiteTexturePath),
         (diffuseBlackName, BlackTexturePath, BlackTexturePath),
+        (diffuseCustomName, ScarCustomx4TexturePath, ScarCustomTexturePath)
         //(diffuseIceName, IceTexturePath, IceTexturePath)
+    ];
+
+    public static readonly HashSet<String> additionalDiffuseTextures = [
+        "scar/texture/statue.tex",
+        "scar/texture/statue_x4.tex"
     ];
 
     public static readonly string vanillaNormalsOptionName = "Massaged Normals";
@@ -86,7 +115,12 @@ public static class Constants
     public static readonly string requiredFilesOptionName = "Required Files";
 
     public static readonly List<string> fileSwapOptionNames = [diffuseWhiteName, diffuseBlackName, indexOptionName, maskOptionsName];
+    public static readonly string SmoothNormalsDescription = "For when you want your statues to have less texture.";
 
+}
+
+public static class MaterialOptions
+{
     public static readonly HalfColor goldHalfColor = Utils.getHalfColorFromRGB(245, 200, 65);
     public static readonly HalfColor goldDarkerHalfColour = Utils.getHalfColorFromRGB(110, 86, 38);
     public static readonly HalfColor ironHalfColor = Utils.getHalfColorFromRGB(187, 187, 187);
@@ -112,18 +146,14 @@ public static class Constants
     public static readonly uint AlphaThresholdDivisorKey = 699138595;
     public static readonly uint AlphaThresholdDivisorVertexAlphaKey = 2912215636;
 
-
     public static readonly float AlphaThreshold = 1.1f;
     public static readonly float AlphaThresholdDivsorVertexAlpha = 1.0f;
 
-    public static readonly JsonSerializerOptions jsonSerializerOptions = new()
-    {
-        IncludeFields = true,
-        WriteIndented = true,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-    };
+}
 
-    public static readonly Dictionary<string, string> additionalMaterialMappings = new() {
+public static class Mappings
+{
+        public static readonly Dictionary<string, string> additionalMaterialMappings = new() {
         { "chara/human/c0401/obj/body/b0001/material/v0001/mt_c0401b0001_a.mtrl", "chara\\human\\c0201\\obj\\body\\b0001\\material\\v0001\\mt_c0201b0001_a.mtrl" },
         { "chara/human/c1801/obj/body/b0001/material/v0001/mt_c1801b0001_a.mtrl", "chara\\human\\c0201\\obj\\body\\b0001\\material\\v0001\\mt_c0201b0001_a.mtrl" },
         { "chara/human/c1401/obj/body/b0101/material/v0001/mt_c1401b0101_a.mtrl", "chara\\human\\c1401\\obj\\body\\b0001\\material\\v0001\\mt_c1401b0001_a.mtrl" },
@@ -277,16 +307,4 @@ public static class Constants
         //{"chara/human/c0201/obj/body/b0001/texture//c0201b0001_norm.tex", "chara\\human\\c0401\\obj\\body\\b0001\\texture\\c0401b0001_norm.tex"},
     };
 
-    public static readonly string StatueModDescription = "Statues for All*!\n" +
-        "Works with:\n " +
-        "- Bibo and gen3 Based materials\n" +
-        "- Tre's extra Hotdog options ( https://heliosphere.app/mod/ftaxs2xnvh7d75v2yvwf0tmsb4 )\n" +
-        "- Cultist's YAS YAP ( https://heliosphere.app/mod/yenis ) \n" +
-        "Minor Bug:\n" +
-        "If you run into shadows (example: Vanilla Small Clothes or Galatea Bustier), \n" +
-        "that is unfortunately a side effect of swapping the shaders from skin to character. \n" +
-        "To fix that, you will have to remove the vertex colours on the 3D model on a case by case basis. Might be better just to find an upscale somewhere, apologies.\n" +
-        "In addition, face paints do not play nicely with the character shader, so please remove them and your vanilla facial tattoos (other facial features should still work though).";
-
-    public static readonly string SmoothNormalsDescription = "For when you want your statues to have less texture.";
 }

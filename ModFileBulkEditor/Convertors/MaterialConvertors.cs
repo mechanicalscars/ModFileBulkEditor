@@ -4,6 +4,8 @@ using Penumbra.GameData.Structs;
 
 namespace ModFileBulkEditor;
 
+using Constants;
+
 public delegate void MaterialConvertor(FileInfo inputFile, ShpkFile shdrPk, string outputFilePath);
 
 public class MaterialConvertors
@@ -17,14 +19,14 @@ public class MaterialConvertors
         IColorTable? Table = material.Table;
         if (Table is ColorTable table)
         {
-            table[30].DiffuseColor = Constants.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? Constants.whiteDarkerHalfColor : Constants.whiteHalfColor;
-            table[30].SpecularColor = Constants.whiteHalfColor;
+            table[30].DiffuseColor = ModOptions.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? MaterialOptions.whiteDarkerHalfColor : MaterialOptions.whiteHalfColor;
+            table[30].SpecularColor = MaterialOptions.whiteHalfColor;
             table[30].Roughness = (Half)0.25;
             table[30].Metalness = (Half)0.20;
             table[30].SheenRate = (Half)0.80;
             table[30].SheenTintRate = (Half)0.20;
             table[30].SheenAperture = (Half)5.0;
-            table[30].Scalar11 = (Half)1.0;
+            table[30].Exposure = (Half)1.0;
         }
 
         File.WriteAllBytes(outputFilePath, material.Write());
@@ -39,14 +41,14 @@ public class MaterialConvertors
         IColorTable? Table = material.Table;
         if (Table is ColorTable table)
         {
-            table[30].DiffuseColor = Constants.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? Constants.whiteDarkerHalfColor : Constants.whiteHalfColor;
-            table[30].SpecularColor = Constants.whiteHalfColor;
+            table[30].DiffuseColor = ModOptions.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? MaterialOptions.whiteDarkerHalfColor : MaterialOptions.whiteHalfColor;
+            table[30].SpecularColor = MaterialOptions.whiteHalfColor;
             table[30].Roughness = (Half)0.60;
             table[30].Metalness = (Half)0.10;
             table[30].SheenRate = (Half)0.20;
             table[30].SheenTintRate = (Half)0.20;
             table[30].SheenAperture = (Half)5.0;
-            table[30].Scalar11 = (Half)1.0;
+            table[30].Exposure = (Half)1.0;
         }
 
         File.WriteAllBytes(outputFilePath, material.Write());
@@ -61,11 +63,11 @@ public class MaterialConvertors
         IColorTable? Table = material.Table;
         if (Table is ColorTable table)
         {
-            table[30].DiffuseColor = Constants.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? Constants.goldDarkerHalfColour : Constants.goldHalfColor;
-            table[30].SpecularColor = Constants.whiteHalfColor;
+            table[30].DiffuseColor = ModOptions.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? MaterialOptions.goldDarkerHalfColour : MaterialOptions.goldHalfColor;
+            table[30].SpecularColor = MaterialOptions.whiteHalfColor;
             table[30].Roughness = (Half)0.15;
             table[30].Metalness = (Half)1;
-            table[30].Scalar11 = (Half)1.0;
+            table[30].Exposure = (Half)1.0;
         }
 
         File.WriteAllBytes(outputFilePath, material.Write());
@@ -80,11 +82,11 @@ public class MaterialConvertors
         IColorTable? Table = material.Table;
         if (Table is ColorTable table)
         {
-            table[30].DiffuseColor = Constants.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? Constants.ironDarkerHalfColour : Constants.ironHalfColor;
-            table[30].SpecularColor = Constants.whiteHalfColor;
+            table[30].DiffuseColor = ModOptions.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? MaterialOptions.ironDarkerHalfColour : MaterialOptions.ironHalfColor;
+            table[30].SpecularColor = MaterialOptions.whiteHalfColor;
             table[30].Roughness = (Half)0.15;
             table[30].Metalness = (Half)1;
-            table[30].Scalar11 = (Half)1.0;
+            table[30].Exposure = (Half)1.0;
         }
 
         File.WriteAllBytes(outputFilePath, material.Write());
@@ -100,14 +102,14 @@ public class MaterialConvertors
         if (Table is ColorTable table)
         {
 
-            table[30].DiffuseColor = Constants.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? Constants.jadeHalfDarkerColour : Constants.jadeHalfDiffuseColour;
-            table[30].SpecularColor = Constants.jadeHalfSpecularColour;
+            table[30].DiffuseColor = ModOptions.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? MaterialOptions.jadeHalfDarkerColour : MaterialOptions.jadeHalfDiffuseColour;
+            table[30].SpecularColor = MaterialOptions.jadeHalfSpecularColour;
             table[30].Roughness = (Half)0.10;
             table[30].Metalness = (Half)0.25;
             table[30].SheenRate = (Half)0.20;
             table[30].SheenTintRate = (Half)1;
             table[30].SheenAperture = (Half)5.0;
-            table[30].Scalar11 = (Half)1.0;
+            table[30].Exposure = (Half)1.0;
         }
 
         File.WriteAllBytes(outputFilePath, material.Write());
@@ -119,19 +121,19 @@ public class MaterialConvertors
         MtrlFile material = new(file);
         material = MetaDataConversion(material, shdrPk);
 
-        EditConstantValue(material, shdrPk, Constants.AlphaThresholdDivisorKey, Constants.AlphaThreshold);
+        EditConstantValue(material, shdrPk, MaterialOptions.AlphaThresholdDivisorKey, MaterialOptions.AlphaThreshold);
 
         IColorTable? Table = material.Table;
         if (Table is ColorTable table)
         {
 
-            table[30].DiffuseColor = Constants.iceHalfColor;
+            table[30].DiffuseColor = MaterialOptions.iceHalfColor;
             table[30].Roughness = (Half)0.10;
             table[30].Metalness = (Half)0.5;
             table[30].SheenRate = (Half)0.20;
             table[30].SheenTintRate = (Half)1;
             table[30].SheenAperture = (Half)5.0;
-            table[30].Scalar11 = (Half)1.0;
+            table[30].Exposure = (Half)1.0;
         }
 
         File.WriteAllBytes(outputFilePath, material.Write());
@@ -142,18 +144,18 @@ public class MaterialConvertors
         MtrlFile material = new(file);
         material = MetaDataConversion(material, shdrPk);
 
-        EditConstantValue(material, shdrPk, Constants.AlphaThresholdDivisorKey, Constants.AlphaThreshold);
+        EditConstantValue(material, shdrPk, MaterialOptions.AlphaThresholdDivisorKey, MaterialOptions.AlphaThreshold);
 
         IColorTable? Table = material.Table;
         if (Table is ColorTable table)
         {
-            table[30].DiffuseColor = Constants.hologramHalfColor;
+            table[30].DiffuseColor = MaterialOptions.hologramHalfColor;
             table[30].Roughness = (Half)1;
             table[30].Metalness = (Half)0.5;
             table[30].SheenRate = (Half)0.60;
             table[30].SheenTintRate = (Half)1;
             table[30].SheenAperture = (Half)5.0;
-            table[30].Scalar11 = (Half)1.0;
+            table[30].Exposure = (Half)1.0;
         }
 
         File.WriteAllBytes(outputFilePath, material.Write());
@@ -162,14 +164,14 @@ public class MaterialConvertors
 
     public static void TurnMaterialWhiteLatex(FileInfo inputFile, ShpkFile shdrPk, string outputFilePath)
     {
-        var material = TurnMaterialLatexInternal(inputFile, outputFilePath, shdrPk, Constants.whiteHalfColor, Constants.whiteHalfColor);
+        var material = TurnMaterialLatexInternal(inputFile, outputFilePath, shdrPk, MaterialOptions.whiteHalfColor, MaterialOptions.whiteHalfColor);
         File.WriteAllBytes(outputFilePath, material.Write());
     }
 
 
     public static void TurnMaterialWhiteDyeableLatex(FileInfo inputFile, ShpkFile shdrPk, string outputFilePath)
     {
-        var material = TurnMaterialLatexInternal(inputFile, outputFilePath, shdrPk, Constants.whiteHalfColor, Constants.whiteHalfColor);
+        var material = TurnMaterialLatexInternal(inputFile, outputFilePath, shdrPk, MaterialOptions.whiteHalfColor, MaterialOptions.whiteHalfColor);
         IColorDyeTable? Table = material.DyeTable;
         if (Table == null)
         {
@@ -203,7 +205,7 @@ public class MaterialConvertors
             table[30].SheenRate = (Half)1.0;
             table[30].SheenTintRate = (Half)1;
             table[30].SheenAperture = (Half)5.0;
-            table[30].Scalar11 = (Half)1.0;
+            table[30].Exposure = (Half)1.0;
         }
         return material;
     }
@@ -216,12 +218,12 @@ public class MaterialConvertors
         }
         ref var shaderFlags = ref ShaderFlags.Wrap(ref material.ShaderPackage.Flags);
         shaderFlags.EnableTransparency = true;
-        shaderFlags.HideBackfaces = true;
+        shaderFlags.HideBackfaces = false;
         material.ShaderPackage.Flags = shaderFlags.Flags;
-        material.ShaderPackage.Name = Constants.CharacterPackageName;
+        material.ShaderPackage.Name = MaterialOptions.CharacterPackageName;
         //material.ShaderPackage.Flags.EnableTransperency
-        material.GetOrAddShaderKey(Constants.shaderVertexModeKey, Constants.vertexModeMulti);
-        material.GetOrAddShaderKey(Constants.shaderTextureModeKey, Constants.textureModeCompatability);
+        material.GetOrAddShaderKey(MaterialOptions.shaderVertexModeKey, MaterialOptions.vertexModeMulti);
+        material.GetOrAddShaderKey(MaterialOptions.shaderTextureModeKey, MaterialOptions.textureModeCompatability);
 
         var normalPath = Utils.GetSamplerTexturePath(material, ShpkFile.NormalSamplerId);
         // Assumes, Naively, that normals are only ever in the form x_norm.tex or x_n.tex .
