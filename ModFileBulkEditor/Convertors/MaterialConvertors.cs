@@ -16,8 +16,11 @@ public class MaterialConvertors
         MtrlFile material = new(file);
         material = MetaDataConversion(material, shdrPk);
 
-        IColorTable? Table = material.Table;
-        if (Table is ColorTable table)
+        if (material.Table is null)
+        {
+            material.Table = new ColorTable();
+        }
+        if (material.Table is ColorTable table)
         {
             table[30].DiffuseColor = ModOptions.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? MaterialOptions.whiteDarkerHalfColor : MaterialOptions.whiteHalfColor;
             table[30].SpecularColor = MaterialOptions.whiteHalfColor;
@@ -38,8 +41,11 @@ public class MaterialConvertors
         MtrlFile material = new(file);
         material = MetaDataConversion(material, shdrPk);
 
-        IColorTable? Table = material.Table;
-        if (Table is ColorTable table)
+        if (material.Table is null)
+        {
+            material.Table = new ColorTable();
+        }
+        if (material.Table is ColorTable table)
         {
             table[30].DiffuseColor = ModOptions.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? MaterialOptions.whiteDarkerHalfColor : MaterialOptions.whiteHalfColor;
             table[30].SpecularColor = MaterialOptions.whiteHalfColor;
@@ -60,8 +66,11 @@ public class MaterialConvertors
         MtrlFile material = new(file);
         material = MetaDataConversion(material, shdrPk);
 
-        IColorTable? Table = material.Table;
-        if (Table is ColorTable table)
+        if (material.Table is null)
+        {
+            material.Table = new ColorTable();
+        }
+        if (material.Table is ColorTable table)
         {
             table[30].DiffuseColor = ModOptions.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? MaterialOptions.goldDarkerHalfColour : MaterialOptions.goldHalfColor;
             table[30].SpecularColor = MaterialOptions.whiteHalfColor;
@@ -79,8 +88,11 @@ public class MaterialConvertors
         MtrlFile material = new(file);
         material = MetaDataConversion(material, shdrPk);
 
-        IColorTable? Table = material.Table;
-        if (Table is ColorTable table)
+        if (material.Table is null)
+        {
+            material.Table = new ColorTable();
+        }
+        if (material.Table is ColorTable table)
         {
             table[30].DiffuseColor = ModOptions.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? MaterialOptions.ironDarkerHalfColour : MaterialOptions.ironHalfColor;
             table[30].SpecularColor = MaterialOptions.whiteHalfColor;
@@ -98,10 +110,12 @@ public class MaterialConvertors
         MtrlFile material = new(file);
         material = MetaDataConversion(material, shdrPk);
 
-        IColorTable? Table = material.Table;
-        if (Table is ColorTable table)
+        if (material.Table is null)
         {
-
+            material.Table = new ColorTable();
+        }
+        if (material.Table is ColorTable table)
+        {
             table[30].DiffuseColor = ModOptions.AccentMaterialSubpaths.Any(s => inputFile.Name.Contains(s)) ? MaterialOptions.jadeHalfDarkerColour : MaterialOptions.jadeHalfDiffuseColour;
             table[30].SpecularColor = MaterialOptions.jadeHalfSpecularColour;
             table[30].Roughness = (Half)0.10;
@@ -120,10 +134,13 @@ public class MaterialConvertors
         byte[] file = File.ReadAllBytes(inputFile.FullName);
         MtrlFile material = new(file);
         material = MetaDataConversion(material, shdrPk);
-        IColorTable? Table = material.Table;
-        if (Table is ColorTable table)
-        {
 
+        if (material.Table is null)
+        {
+            material.Table = new ColorTable();
+        }
+        if (material.Table is ColorTable table)
+        {
             table[30].DiffuseColor = MaterialOptions.iceHalfColor;
             table[30].Roughness = (Half)0.10;
             table[30].Metalness = (Half)0.1;
@@ -146,8 +163,11 @@ public class MaterialConvertors
 
         EditConstantValue(material, shdrPk, MaterialOptions.AlphaThresholdDivisorKey, MaterialOptions.AlphaThreshold);
 
-        IColorTable? Table = material.Table;
-        if (Table is ColorTable table)
+        if (material.Table is null)
+        {
+            material.Table = new ColorTable();
+        }
+        if (material.Table is ColorTable table)
         {
             table[30].DiffuseColor = MaterialOptions.hologramHalfColor;
             table[30].Roughness = (Half)1;
@@ -168,8 +188,11 @@ public class MaterialConvertors
         MtrlFile material = new(file);
         material = MetaDataConversion(material, shdrPk);
 
-        IColorTable? Table = material.Table;
-        if (Table is ColorTable table)
+        if (material.Table is null)
+        {
+            material.Table = new ColorTable();
+        }
+        if (material.Table is ColorTable table)
         {
             table[30].DiffuseColor = MaterialOptions.whiteHalfColor;
             table[30].SpecularColor = MaterialOptions.whiteHalfColor;
@@ -201,25 +224,21 @@ public class MaterialConvertors
         material.GetOrAddShaderKey(MaterialOptions.shaderTextureModeKey, MaterialOptions.textureModeCompatability);
 
         var normalPath = Utils.GetSamplerTexturePath(material, ShpkFile.NormalSamplerId);
-        // Assumes, Naively, that normals are only ever in the form x_norm.tex or x_n.tex .
-        var diffusePath = normalPath.Replace(".tex", "_d.tex");
-        var indexPath = normalPath.Replace(".tex", "_id.tex");
-        var maskPath = normalPath.Replace(".tex", "_m.tex");
 
-        if (normalPath.Contains("_norm")) {
-            diffusePath = normalPath.Replace("norm", "base");
-            indexPath = normalPath.Replace("_norm", "_id") ;
-            maskPath =  normalPath.Replace("_norm", "_mask");
-        } else if (normalPath.Contains("_n.tex"))
-        {
-            diffusePath = normalPath.Replace("_n.tex", "_d.tex");
-            indexPath = normalPath.Replace("_n.tex", "_id.tex");
-            maskPath = normalPath.Replace("_n.tex", "_m.tex");
+        var suffix = ModOptions.X4TextureSubpaths.Any(s => normalPath.Contains(s)) ? "_x4" : "";
+        var diffusePath = $"{ModOptions.ScarStatuePathPrefix}_{ModOptions.fallbackPartName}{suffix}.tex".ToLower();
+
+        foreach ((var shortName, var pathsToSearch) in ModOptions.alternativePartsSplits)
+        {  
+            if(pathsToSearch.Any(s => normalPath.IndexOf(s, 0, StringComparison.OrdinalIgnoreCase) != -1)) {
+                diffusePath = $"{ModOptions.ScarStatuePathPrefix}_{shortName}{suffix}.tex".ToLower();
+                break;
+            }
         }
 
         Utils.SetSamplerTexturePath(material, ShpkFile.DiffuseSamplerId, diffusePath);
-        Utils.SetSamplerTexturePath(material, ShpkFile.IndexSamplerId, indexPath);
-        Utils.SetSamplerTexturePath(material, ShpkFile.MaskSamplerId, maskPath);
+        Utils.SetSamplerTexturePath(material, ShpkFile.IndexSamplerId, ModOptions.WhiteInGameTexturePath);
+        Utils.SetSamplerTexturePath(material, ShpkFile.MaskSamplerId, ModOptions.WhiteInGameTexturePath);
 
         return material;
     }

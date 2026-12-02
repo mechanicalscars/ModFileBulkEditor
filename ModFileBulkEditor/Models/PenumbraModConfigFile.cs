@@ -42,6 +42,7 @@ public struct PenumbraModGroup {
     public int? Page { get; set; }
     public int? Priority { get; set; }
     public List<PenumbraModOption> Options { get; set; }
+    public List<string> Layout { get; set; }
 
     public PenumbraModGroup()
     {

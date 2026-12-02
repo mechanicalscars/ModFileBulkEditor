@@ -15,6 +15,7 @@ public class ModFileCreator
     public ModFileCreator(
         string modName,
         string modPath,
+        string? description = null,
         bool splitOptions = true
         )
     {
@@ -23,12 +24,11 @@ public class ModFileCreator
 
         metaFile = new PenumbraMetaFile() { 
             Name = modName, 
-            Author = ModAuthor.Author, 
-            Description = ModAuthor.StatueModDescription, 
+            Author = ModAuthor.Author,
             Version = ModAuthor.Version, 
             PageNames = ModOptions.PageNames 
         };
-    
+        metaFile.Description = description != null ? description : ModAuthor.StatueModDescription;
     }
 
     /*
@@ -104,18 +104,11 @@ public class ModFileCreator
     }
 
     public void CreateRequiredOptions(string materialsDirectory,
-       string? normalsDirectory = null,
-       List<string>? naiveMappingFolders = null,
-       bool addAdditionalDiffuse = false)
+       List<string>? naiveMappingFolders = null, 
+       string? normalsDirectory = null)
     {
         List<PenumbraModOption> modOptions = [];
-
-        var materialsFullPath = Path.Combine(ModPath, materialsDirectory);
-        var texturePaths = GetStatueTexturesFromMaterialsDirectory(materialsFullPath);
-
-        var fileSwaps = (texturePaths.IndexTextures.Union(texturePaths.MaskTextures)).ToDictionary(x => x, x => ModOptions.WhiteTexturePath);
-
-        modOptions.Add(new PenumbraModOption() { Name = "Mask and Index Swaps", FileSwaps = fileSwaps });
+        
         if (naiveMappingFolders != null)
         {
             foreach (var mappingFolder in naiveMappingFolders)
@@ -127,26 +120,33 @@ public class ModFileCreator
             }
         }
 
-        var normalMappings = GetNormalOptions(materialsDirectory, normalsDirectory);
-        modOptions.AddRange(normalMappings);
+        var materialsFullPath = Path.Combine(ModPath, materialsDirectory);
+        var normalTexturePaths = GetTexturesFromMaterials(materialsFullPath);
+
+        var normalOptions = GetNormalOptions(normalsDirectory, normalTexturePaths);
+        modOptions.AddRange(normalOptions);
 
         var splitGroups = SplitOptionsIntoParts(modOptions, "Required Files", PenumbraModGroupType.Multi, 1);
         metaFile.Groups.AddRange(splitGroups);
-
-        CreateDiffuseOptions(texturePaths.DiffuseTextures, addAdditionalDiffuse);
-
     }
 
-    private void CreateDiffuseOptions(HashSet<string> diffusePaths, bool addAdditionalDiffuse = false)
+    public void CreateDiffuseOptions(List<string> diffuseOptions = null)
     {
-        if (addAdditionalDiffuse)
+        if(diffuseOptions is null)
         {
-            diffusePaths.UnionWith(ModOptions.additionalDiffuseTextures);
+            diffuseOptions = ModOptions.alternativePartsSplits.Keys.ToList();
         }
+
+        List<string> paths = [$"{ModOptions.ScarStatuePathPrefix}_{ModOptions.fallbackPartName}.tex".ToLower(), $"{ModOptions.ScarStatuePathPrefix}_{ModOptions.fallbackPartName}_x4.tex".ToLower()];
+        foreach (var shortName in diffuseOptions)
+        {
+            paths.AddRange([$"{ModOptions.ScarStatuePathPrefix}_{shortName}.tex".ToLower(), $"{ModOptions.ScarStatuePathPrefix}_{shortName}_x4.tex".ToLower()]);
+        }
+
         List<PenumbraModOption> modOptions = [];
         foreach ((var name, var x4TexturePath, var texturePath) in ModOptions.diffuseMappings)
         {
-            var diffuseMaps = diffusePaths.ToDictionary(x => x, x => ModOptions.X4TextureSubpaths.Any(s => x.Contains(s)) ? x4TexturePath : texturePath);
+            var diffuseMaps = paths.ToDictionary(x => x, x => ModOptions.X4TextureSubpaths.Any(s => x.Contains(s)) ? x4TexturePath : texturePath);
             var modOption = new PenumbraModOption() { Name = name };
             if (ModOptions.fileSwapOptionNames.Contains(name))
             {
@@ -190,13 +190,13 @@ public class ModFileCreator
 
         if (modOptions.Count > 0)
         {
-            modGroups.AddRange(AddMultiOrSingleGroups(modOptions, "Other", optionsName, multi, page));
+            modGroups.AddRange(AddMultiOrSingleGroups(modOptions, ModOptions.fallbackPartName, optionsName, multi, page, true));
         }
 
         return modGroups;
     }
 
-    private List<PenumbraModGroup> AddMultiOrSingleGroups(List<PenumbraModOption> modOptions, string shortName, string optionsName, PenumbraModGroupType multi = PenumbraModGroupType.Single, int page = 0)
+    private List<PenumbraModGroup> AddMultiOrSingleGroups(List<PenumbraModOption> modOptions, string shortName, string optionsName, PenumbraModGroupType multi = PenumbraModGroupType.Single, int page = 0, bool space = false)
     {
         List<PenumbraModGroup> modGroups = [];
 
@@ -216,6 +216,11 @@ public class ModFileCreator
         if (page != 0)
         {
             group.Page = page;
+        }
+
+        if (space)
+        {
+            group.Layout = ["Space"];
         }
         modGroups.Add(group);
 
@@ -237,11 +242,11 @@ public class ModFileCreator
 
     private static (PenumbraModOption, PenumbraModOption?) SplitMappingByRegexInKey(PenumbraModOption originalModFile, List<string> pathsToSearch, string? shortName = null)
     {
-        var falseFileMappings = originalModFile.Files.Where(x => !pathsToSearch.Any(s => x.Key.Contains(s))).ToDictionary();
-        var falseFileSwapMappings = originalModFile.FileSwaps.Where(x => !pathsToSearch.Any(s => x.Key.Contains(s))).ToDictionary();
+        var falseFileMappings = originalModFile.Files.Where(x => !pathsToSearch.Any(s => x.Key.IndexOf(s, 0, StringComparison.OrdinalIgnoreCase) != -1)).ToDictionary();
+        var falseFileSwapMappings = originalModFile.FileSwaps.Where(x => !pathsToSearch.Any(s => x.Key.IndexOf(s, 0, StringComparison.OrdinalIgnoreCase) != -1)).ToDictionary();
 
         var trueFileMappings = originalModFile.Files.Where(x => pathsToSearch.Any(s => x.Key.Contains(s))).ToDictionary();
-        var trueFileSwapMappings = originalModFile.FileSwaps.Where(x => pathsToSearch.Any(s => x.Key.Contains(s))).ToDictionary();
+        var trueFileSwapMappings = originalModFile.FileSwaps.Where(x => pathsToSearch.Any(s => x.Key.IndexOf(s, 0, StringComparison.OrdinalIgnoreCase) != -1)).ToDictionary();
 
         originalModFile.Files = falseFileMappings;
         originalModFile.FileSwaps = falseFileSwapMappings;
@@ -253,7 +258,7 @@ public class ModFileCreator
         return (originalModFile, splitModFile);
     }
 
-    private List<PenumbraModOption> GetNormalOptions(string materialsDirectory, string? normalsDirectory = null)
+    private List<PenumbraModOption> GetNormalOptions( string? normalsDirectory = null, HashSet<string>? smoothNormalCandidates = null)
     {
         List<PenumbraModOption> modOptions = [];
         if (normalsDirectory != null)
@@ -265,60 +270,40 @@ public class ModFileCreator
             modOptions.Add(new PenumbraModOption() { Name = ModOptions.vanillaNormalsOptionName, Files = normalMappings });
         }
 
-        var materialsFullPath = Path.Combine(ModPath, materialsDirectory);
-
-        var texturePaths = GetStatueTexturesFromMaterialsDirectory(materialsFullPath);
-
-        // Ignore hair for Smooth normals cause it does funky stuff.
-        var normalSmoothMappings = texturePaths.NormalTextures.Where(x => !ModOptions.SmoothIgnoringSubPaths.Any(s => x.Contains(s))).ToDictionary(x => x, x => ModOptions.SmoothNomalsTexturePath);
+        // .. but we still want SOME of the materials Normals so we can make some smooth normals.
+        // Ignore hair and face for Smooth normals cause it does funky stuff.
+        var normalSmoothMappings = smoothNormalCandidates.Where(x => !ModOptions.SmoothIgnoringSubPaths.Any(s => x.Contains(s))).ToDictionary(x => x, x => ModOptions.SmoothNomalsTexturePath);
 
         modOptions.Add(new PenumbraModOption() { Name = ModOptions.smoothNormalsOptionName, Files = normalSmoothMappings, Description = ModOptions.SmoothNormalsDescription, Priority = 1 });
 
         return modOptions;
     }
 
-    private static MaterialTexturePaths GetStatueTexturesFromMaterialsDirectory(string directoryPath)
+    private static HashSet<string> GetTexturesFromMaterials(string directoryPath)
     {
         if (!Path.Exists(directoryPath))
         {
-            return new MaterialTexturePaths();
+            return [];
         }
 
-        MaterialTexturePaths texturePaths = new();
+        HashSet<string> texturePaths = [];
         string[] childDirectories = Directory.GetDirectories(directoryPath);
         string[] childFiles = Directory.GetFiles(directoryPath);
         foreach (string directory in childDirectories)
         {
-            var directoryTexturePaths = GetStatueTexturesFromMaterialsDirectory(directory);
+            var directoryTexturePaths = GetTexturesFromMaterials(directory);
             texturePaths.UnionWith(directoryTexturePaths);
         }
-        foreach (string file in childFiles)
+        foreach (string filePath in childFiles)
         {
-            if (File.Exists(file) && file.EndsWith(".mtrl"))
+            if (File.Exists(filePath) && filePath.EndsWith(".mtrl"))
             {
-                var filePaths = GetMaterialTextures(file);
-                texturePaths.UnionWith(filePaths);
+                byte[] file = File.ReadAllBytes(filePath);
+                MtrlFile material = new(file);
+                var normalPath = Utils.GetSamplerTexturePath(material, ShpkFile.NormalSamplerId);
+                texturePaths.Add(normalPath);
             }
         }
         return texturePaths;
-    }
-
-    private static MaterialTexturePaths GetMaterialTextures(string materialPath)
-    {
-        byte[] file = File.ReadAllBytes(materialPath);
-        MtrlFile material = new(file);
-
-        var normalPath = Utils.GetSamplerTexturePath(material, ShpkFile.NormalSamplerId);
-        var diffusePath = Utils.GetSamplerTexturePath(material, ShpkFile.DiffuseSamplerId);
-        var indexPath = Utils.GetSamplerTexturePath(material, ShpkFile.IndexSamplerId);
-        var maskPath = Utils.GetSamplerTexturePath(material, ShpkFile.MaskSamplerId);
-
-        return new MaterialTexturePaths()
-        {
-            NormalTextures = [normalPath],
-            DiffuseTextures = [diffusePath],
-            IndexTextures = [indexPath],
-            MaskTextures = [maskPath]
-        };
     }
 }

@@ -1,3 +1,4 @@
+using System.Net.NetworkInformation;
 using Penumbra.GameData.Structs;
 
 namespace ModFileBulkEditor.Constants;
@@ -5,24 +6,25 @@ namespace ModFileBulkEditor.Constants;
 public static class ModAuthor
 {
     public static readonly string Author = "Scar";
-    public static readonly string Version = "1.10.1";
+    public static readonly string Version = "1.11.0";
     public static readonly string metaOutputJSONFile = "meta.json";
     public static readonly int ModFileVersin = 4;
 
-    public static readonly string FemaleOutputPath = "E:\\FFXIVModsDT\\[Scar] Statues";
-    public static readonly string DollOutputPath = "E:\\FFXIVModsDT\\[Scar] Statues - Dolls";
-    public static readonly string IceOutputPath = "E:\\FFXIVModsDT\\[Scar] Statues - Ice";
-    public static readonly string KobaOutputPath = "E:\\FFXIVModsDT\\[Scar] Statues - Koba Addon";
+    public static readonly string ModFolder = "E:\\FFXIVModsDT\\";
+
+    public static readonly string FemaleOutputPath = $"{ModFolder}[Scar] Statues";
+    public static readonly string DollOutputPath = $"{ModFolder}[Scar] Statues - Doll Add On";
+    public static readonly string IceOutputPath = $"{ModFolder}[Scar] Statues - Ice Add On";
+    public static readonly string KobaOutputPath = $"{ModFolder}[Scar] Statues - Koba Add On";
+
     public static readonly string InputPath = "E:\\ScarMods\\Statues";
-
     public static readonly string KobaInputPath = "E:\\ScarMods\\Statues\\Koba";
-
 
     public static readonly string CharacterShaderPath = "E:\\ScarMods\\Statues\\character.shpk";
 
     public static readonly string StatueModDescription = "Statues for All*!\n" +
         "Works with:\n " +
-        "- Bibo and gen3 Based materials\n" +
+        "- Bibo, gen3 and Doll2 Based materials\n" +
         "- Tre's extra Hotdog options ( https://heliosphere.app/mod/ftaxs2xnvh7d75v2yvwf0tmsb4 )\n" +
         "- Cultist's YAS YAP ( https://heliosphere.app/mod/yenis ) \n\n" +
         "If you want to create your own mods and still reference the same textures, " +
@@ -34,6 +36,14 @@ public static class ModAuthor
         "To fix that, you will have to remove the vertex colours on the 3D model on a case by case basis. Might be better just to find an upscale somewhere, apologies.\n" +
         "In addition, face paints do not play nicely with the character shader, so please remove them and your vanilla facial tattoos (other facial features should still work though).";
 
+    public static readonly string StatueFacelessModDescription = """
+        Faceless Addition to Statues. Works with: https://xivmodarchive.com/modid/155079
+        To make it work, turn off the Base statues Face/Eye models and Massaged normals.
+        Relative priority:
+        - Faceless: 0
+        - Statue: 1
+        - This Add On: 2
+        """;
     public static readonly string StatueModAddOnDescription = "Hey! This is a (mostly) script generated add on to Scar's Statue Mod. You can find it [link] here, and the script to generate it [here].";
 }
 
@@ -66,6 +76,8 @@ public static class ModOptions
         { 0, "Materials and Textures" }, 
         { 1, "Required Files" } };
 
+    public static readonly string ScarStatuePathPrefix = "scar/texture/statue";
+
     public static readonly string ScarStoneTexturePath = "scar\\texture\\stone_lighter.tex";
     public static readonly string ScarStonex4TexturePath = "scar\\texture\\stone_lighter_x4.tex";
     public static readonly string ScarStoneDarkerTexturePath = "scar\\texture\\stone_darker.tex";
@@ -76,21 +88,27 @@ public static class ModOptions
     public static readonly string ScarCustomx4TexturePath = "scar\\texture\\custom_x4.tex";
     public static readonly string SmoothNomalsTexturePath = "scar\\texture\\smooth_normal.tex";
     public static readonly string IceTexturePath = "scar\\texture\\ice.tex";
+    public static readonly string WhiteTexturePath = "scar\\texture\\white.tex";
+    public static readonly string BlackTexturePath = "scar\\texture\\black.tex";
 
-    public static readonly string WhiteTexturePath = "chara\\common\\texture\\white.tex";
-    public static readonly string BlackTexturePath = "chara\\common\\texture\\black.tex";
+
+    public static readonly string WhiteInGameTexturePath = "chara/common/texture/white.tex";
+    public static readonly string BlackInGameTexturePath = "chara/common/texture/black.tex";
 
     public static readonly string[] X4TextureSubpaths = ["_fac_base", "hir_a", "_etc_", "_acc_", "_x4"];
     public static readonly string[] AccentMaterialSubpaths = ["_etc_", "_acc_", "_fac_b"];
     public static readonly string[] SmoothIgnoringSubPaths = ["/hair/", "/tail/", "/zear/", "/face/", "/eye/"];
 
     public static readonly Dictionary<string, List<string>> alternativePartsSplits = new() {
-        {"Eyes", ["_iri_", "/eye/", "fac.mdl"] },
-        {"Face", ["/face/"] },
-        {"Body", ["/body/", "chara/bibo_"] },
-        {"Hair & Ears", ["/hair/", "/zear/"] },
-        {"Tails", ["/tail/"] }
+        {"Doll", ["doll"] },
+        {"Eyes", ["_iri_", "/eye/", "fac.mdl", "eyes"] },
+        {"Face", ["/face/", "face"] },
+        {"Body", ["/body/", "chara/bibo_", "body"] },
+        {"Hair and Ears", ["/hair/", "/zear/", "hair and ears"] },
+        {"Tails", ["/tail/", "tails"] }
     };
+
+    public static readonly string fallbackPartName = "Other";
 
     public static readonly string diffuseMarbleName = "Light Marble";
     public static readonly string diffuseDarkMarbleName = "Dark Marble";
@@ -117,13 +135,10 @@ public static class ModOptions
 
     public static readonly string vanillaNormalsOptionName = "Massaged Normals";
     public static readonly string smoothNormalsOptionName = "Smooth Normals";
-    public static readonly string indexOptionName = "Index";
-    public static readonly string maskOptionsName = "Masks";
     public static readonly string requiredFilesOptionName = "Required Files";
 
-    public static readonly List<string> fileSwapOptionNames = [diffuseWhiteName, diffuseBlackName, indexOptionName, maskOptionsName];
+    public static readonly List<string> fileSwapOptionNames = [];
     public static readonly string SmoothNormalsDescription = "For when you want your statues to have less texture.";
-
 }
 
 public static class MaterialOptions
@@ -306,10 +321,11 @@ public static class Mappings
         { "chara/human/c1601/obj/body/b0001/material/v0002/mt_c1601b0001_hotdog.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_hotdog.mtrl" },
         { "chara/human/c1601/obj/body/b0001/material/v0003/mt_c1601b0001_hotdog.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_hotdog.mtrl" },
         { "chara/human/c1601/obj/body/b0001/material/v0004/mt_c1601b0001_hotdog.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_hotdog.mtrl" },
-        { "chara/human/c1601/obj/body/b0001/material/v0005/mt_c1601b0001_hotdog.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_hotdog.mtrl" }
-     };
-
-    public static readonly Dictionary<string, string> additionalDollMappings = new() {
+        { "chara/human/c1601/obj/body/b0001/material/v0005/mt_c1601b0001_hotdog.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_hotdog.mtrl" },
+        { "chara/human/c1401/obj/body/b0001/material/v0001/mt_c1401b0001_ckbra.mtrl", "chara/human/c0201/obj/body/b0001/material/v0001/mt_c0201b0001_ckbra.mtrl" },
+        { "chara/human/c1401/obj/body/b0001/material/v0001/mt_c1401b0001_ckundies.mtrl", "chara/human/c0201/obj/body/b0001/material/v0001/mt_c0201b0001_ckundies.mtrl"},
+        { "chara/human/c1401/obj/body/b0101/material/v0001/mt_c1401b0101_ckbra.mtrl", "chara/human/c0201/obj/body/b0001/material/v0001/mt_c0201b0001_ckbra.mtrl" },
+        { "chara/human/c1401/obj/body/b0101/material/v0001/mt_c1401b0101_ckundies.mtrl", "chara/human/c0201/obj/body/b0001/material/v0001/mt_c0201b0001_ckundies.mtrl"},
         {"chara/human/c0201/obj/body/b0001/material/v0001/mt_c0201b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
         {"chara/human/c0401/obj/body/b0001/material/v0001/mt_c0401b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
         {"chara/human/c1401/obj/body/b0001/material/v0001/mt_c1401b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
@@ -318,7 +334,18 @@ public static class Mappings
         {"chara/human/c1601/obj/body/b0001/material/v0003/mt_c1601b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
         {"chara/human/c1601/obj/body/b0001/material/v0004/mt_c1601b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
         {"chara/human/c1601/obj/body/b0001/material/v0005/mt_c1601b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
-        {"chara/human/c1801/obj/body/b0001/material/v0001/mt_c1801b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"},
+        {"chara/human/c1801/obj/body/b0001/material/v0001/mt_c1801b0001_doll.mtrl", "chara\\human\\c1601\\obj\\body\\b0001\\material\\v0001\\mt_c1601b0001_DOLL.mtrl"}
+     };
+
+    public static readonly Dictionary<string, string> additionalFacelessMappings = new() {
+        { "chara/human/c1401/obj/face/f0101/material/mt_c1401f0101_fac_a.mtrl", "chara\\human\\c1401\\obj\\face\\f0001\\material\\mt_c1401f0001_fac_a.mtrl" },
+        { "chara/human/c1401/obj/face/f0101/material/mt_c1401f0101_fac_b.mtrl", "chara\\human\\c1401\\obj\\face\\f0001\\material\\mt_c1401f0001_fac_b.mtrl" },
+        { "chara/human/c1401/obj/face/f0102/material/mt_c1401f0102_fac_a.mtrl", "chara\\human\\c1401\\obj\\face\\f0002\\material\\mt_c1401f0002_fac_a.mtrl" },
+        { "chara/human/c1401/obj/face/f0102/material/mt_c1401f0102_fac_b.mtrl", "chara\\human\\c1401\\obj\\face\\f0002\\material\\mt_c1401f0002_fac_b.mtrl" },
+        { "chara/human/c1401/obj/face/f0103/material/mt_c1401f0103_fac_a.mtrl", "chara\\human\\c1401\\obj\\face\\f0003\\material\\mt_c1401f0003_fac_a.mtrl" },
+        { "chara/human/c1401/obj/face/f0103/material/mt_c1401f0103_fac_b.mtrl", "chara\\human\\c1401\\obj\\face\\f0003\\material\\mt_c1401f0003_fac_b.mtrl" },
+        { "chara/human/c1401/obj/face/f0104/material/mt_c1401f0104_fac_a.mtrl", "chara\\human\\c1401\\obj\\face\\f0004\\material\\mt_c1401f0004_fac_a.mtrl" },
+        { "chara/human/c1401/obj/face/f0104/material/mt_c1401f0104_fac_b.mtrl", "chara\\human\\c1401\\obj\\face\\f0004\\material\\mt_c1401f0004_fac_b.mtrl" }
     };
 
     public static readonly Dictionary<string, string> additionalNormalIceMappings = new() {

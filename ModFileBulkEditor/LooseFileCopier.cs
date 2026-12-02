@@ -23,12 +23,12 @@ public class LooseFileCopier
 
     public void CovertDirectories(Dictionary<string, MaterialConvertor> FoldersAndConvertors, string groupFolder)
     {
-        foreach ((var optionFolder, var materialConvertor, var textureConvertor) in FoldersAndConvertors)
+        foreach ((var optionFolder, var materialConvertor) in FoldersAndConvertors)
         {
             var groupInputPath = Path.Combine(InputPath, groupFolder);
             var groupOutputPath = Path.Combine(OutputPath, groupFolder);
             var optionOutputPath = Path.Combine(groupOutputPath, optionFolder);
-            ConvertDirectory(groupInputPath, optionOutputPath, materialConvertor, textureConvertor);
+            ConvertDirectory(groupInputPath, optionOutputPath, materialConvertor);
         }
     }
 
@@ -48,7 +48,7 @@ public class LooseFileCopier
         foreach (var childDirectory in directory.GetDirectories())
         {
             var newOutputFolderPath = Path.Combine(newDirectoryPath, childDirectory.Name);
-            ConvertDirectory(childDirectory.FullName, newOutputFolderPath, materialConvertor, textureConvertor);
+            ConvertDirectory(childDirectory.FullName, newOutputFolderPath, materialConvertor);
         }
         foreach (var file in directory.GetFiles())
         {
