@@ -21,7 +21,7 @@ public class LooseFileCopier
         OutputPath = outputPath;
     }
 
-    public void CovertDirectories(List<(string, MaterialConvertor?, TextureConvertor?)> FoldersAndConvertors, string groupFolder)
+    public void CovertDirectories(Dictionary<string, MaterialConvertor> FoldersAndConvertors, string groupFolder)
     {
         foreach ((var optionFolder, var materialConvertor, var textureConvertor) in FoldersAndConvertors)
         {
@@ -42,7 +42,7 @@ public class LooseFileCopier
         }
     }
 
-    public void ConvertDirectory(string folderPath, string newDirectoryPath, MaterialConvertor? materialConvertor = null, TextureConvertor? textureConvertor = null)
+    public void ConvertDirectory(string folderPath, string newDirectoryPath, MaterialConvertor materialConvertor)
     {
         var directory = new DirectoryInfo(folderPath);
         foreach (var childDirectory in directory.GetDirectories())
@@ -53,15 +53,10 @@ public class LooseFileCopier
         foreach (var file in directory.GetFiles())
         {
             var newFilePath = Path.Combine(newDirectoryPath, file.Name);
-            if (file.Name.EndsWith(".mtrl") && materialConvertor != null)
+            if (file.Name.EndsWith(".mtrl"))
             {
                 Directory.CreateDirectory(newDirectoryPath);
                 materialConvertor(file, shdrPk, newFilePath);
-            }
-            else if (file.Name.EndsWith(".tex") && textureConvertor != null)
-            {
-                Directory.CreateDirectory(newDirectoryPath);
-                textureConvertor(file, newFilePath);
             }
         }
     }

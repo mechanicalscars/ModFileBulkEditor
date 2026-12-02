@@ -120,20 +120,20 @@ public class MaterialConvertors
         byte[] file = File.ReadAllBytes(inputFile.FullName);
         MtrlFile material = new(file);
         material = MetaDataConversion(material, shdrPk);
-
-        EditConstantValue(material, shdrPk, MaterialOptions.AlphaThresholdDivisorKey, MaterialOptions.AlphaThreshold);
-
         IColorTable? Table = material.Table;
         if (Table is ColorTable table)
         {
 
             table[30].DiffuseColor = MaterialOptions.iceHalfColor;
             table[30].Roughness = (Half)0.10;
-            table[30].Metalness = (Half)0.5;
-            table[30].SheenRate = (Half)0.20;
-            table[30].SheenTintRate = (Half)1;
-            table[30].SheenAperture = (Half)5.0;
+            table[30].Metalness = (Half)0.1;
+            table[30].SheenRate = (Half)0.75;
+            table[30].SheenTintRate = (Half)0.2;
+            table[30].SheenAperture = (Half)0.2;
             table[30].Exposure = (Half)1.0;
+            table[30].SphereMapIndex = 28;
+            table[30].SphereMapMask = (Half)0.14;
+
         }
 
         File.WriteAllBytes(outputFilePath, material.Write());
@@ -164,33 +164,6 @@ public class MaterialConvertors
 
     public static void TurnMaterialWhiteLatex(FileInfo inputFile, ShpkFile shdrPk, string outputFilePath)
     {
-        var material = TurnMaterialLatexInternal(inputFile, outputFilePath, shdrPk, MaterialOptions.whiteHalfColor, MaterialOptions.whiteHalfColor);
-        File.WriteAllBytes(outputFilePath, material.Write());
-    }
-
-
-    public static void TurnMaterialWhiteDyeableLatex(FileInfo inputFile, ShpkFile shdrPk, string outputFilePath)
-    {
-        var material = TurnMaterialLatexInternal(inputFile, outputFilePath, shdrPk, MaterialOptions.whiteHalfColor, MaterialOptions.whiteHalfColor);
-        IColorDyeTable? Table = material.DyeTable;
-        if (Table == null)
-        {
-            Table = new ColorDyeTable();
-        }
-
-        if (Table is ColorDyeTable table)
-        {
-            table[30].DiffuseColor = true;
-            table[30].Channel = (byte)1u;
-            table[30].Template = 1100;
-
-        }
-        material.DyeTable = Table;
-       File.WriteAllBytes(outputFilePath, material.Write());
-    }
-
-    private static MtrlFile TurnMaterialLatexInternal(FileInfo inputFile, string outputFilePath, ShpkFile shdrPk, HalfColor diffuseColor, HalfColor specularColor)
-    {
         byte[] file = File.ReadAllBytes(inputFile.FullName);
         MtrlFile material = new(file);
         material = MetaDataConversion(material, shdrPk);
@@ -198,17 +171,20 @@ public class MaterialConvertors
         IColorTable? Table = material.Table;
         if (Table is ColorTable table)
         {
-            table[30].DiffuseColor = diffuseColor;
-            table[30].SpecularColor = specularColor;
-            table[30].Roughness = (Half)0.00;
-            table[30].Metalness = (Half)0.50;
-            table[30].SheenRate = (Half)1.0;
-            table[30].SheenTintRate = (Half)1;
+            table[30].DiffuseColor = MaterialOptions.whiteHalfColor;
+            table[30].SpecularColor = MaterialOptions.whiteHalfColor;
+            table[30].Roughness = (Half)0.15;
+            table[30].Metalness = (Half)0.10;
+            table[30].SheenRate = (Half)0.15;
+            table[30].SheenTintRate = (Half)0.2;
             table[30].SheenAperture = (Half)5.0;
             table[30].Exposure = (Half)1.0;
+            table[30].SphereMapIndex = 2;
+            table[30].SphereMapMask = (Half)0.08;
         }
-        return material;
+        File.WriteAllBytes(outputFilePath, material.Write());
     }
+
 
     private static MtrlFile MetaDataConversion(MtrlFile material, ShpkFile shdrPk)
     {
@@ -218,7 +194,6 @@ public class MaterialConvertors
         }
         ref var shaderFlags = ref ShaderFlags.Wrap(ref material.ShaderPackage.Flags);
         shaderFlags.EnableTransparency = true;
-        shaderFlags.HideBackfaces = false;
         material.ShaderPackage.Flags = shaderFlags.Flags;
         material.ShaderPackage.Name = MaterialOptions.CharacterPackageName;
         //material.ShaderPackage.Flags.EnableTransperency
@@ -227,9 +202,20 @@ public class MaterialConvertors
 
         var normalPath = Utils.GetSamplerTexturePath(material, ShpkFile.NormalSamplerId);
         // Assumes, Naively, that normals are only ever in the form x_norm.tex or x_n.tex .
-        var diffusePath = normalPath.Contains("_norm.tex") ? normalPath.Replace("norm.tex", "base.tex") : normalPath.Replace("_n.tex", "_d.tex");
-        var indexPath = normalPath.Contains("_norm.tex") ? normalPath.Replace("_norm.tex", "_id.tex") : normalPath.Replace("_n.tex", "_id.tex");
-        var maskPath = normalPath.Contains("_norm.tex") ? normalPath.Replace("norm.tex", "mask.tex") : normalPath.Replace("_n.tex", "_m.tex");
+        var diffusePath = normalPath.Replace(".tex", "_d.tex");
+        var indexPath = normalPath.Replace(".tex", "_id.tex");
+        var maskPath = normalPath.Replace(".tex", "_m.tex");
+
+        if (normalPath.Contains("_norm")) {
+            diffusePath = normalPath.Replace("norm", "base");
+            indexPath = normalPath.Replace("_norm", "_id") ;
+            maskPath =  normalPath.Replace("_norm", "_mask");
+        } else if (normalPath.Contains("_n.tex"))
+        {
+            diffusePath = normalPath.Replace("_n.tex", "_d.tex");
+            indexPath = normalPath.Replace("_n.tex", "_id.tex");
+            maskPath = normalPath.Replace("_n.tex", "_m.tex");
+        }
 
         Utils.SetSamplerTexturePath(material, ShpkFile.DiffuseSamplerId, diffusePath);
         Utils.SetSamplerTexturePath(material, ShpkFile.IndexSamplerId, indexPath);

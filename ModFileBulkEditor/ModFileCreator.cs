@@ -8,14 +8,19 @@ using Penumbra.GameData.Files;
 public class ModFileCreator
 {
     private readonly string ModPath;
+    private readonly bool SplitOptions;
 
     public PenumbraMetaFile metaFile;
 
     public ModFileCreator(
         string modName,
-        string modPath
+        string modPath,
+        bool splitOptions = true
         )
     {
+        ModPath = modPath;
+        SplitOptions = splitOptions;
+
         metaFile = new PenumbraMetaFile() { 
             Name = modName, 
             Author = ModAuthor.Author, 
@@ -23,7 +28,7 @@ public class ModFileCreator
             Version = ModAuthor.Version, 
             PageNames = ModOptions.PageNames 
         };
-        ModPath = modPath;
+    
     }
 
     /*
@@ -162,24 +167,26 @@ public class ModFileCreator
     private List<PenumbraModGroup> SplitOptionsIntoParts(List<PenumbraModOption> modOptions, string optionsName, PenumbraModGroupType multi = PenumbraModGroupType.Single, int page = 0)
     {
         List<PenumbraModGroup> modGroups = [];
-
-        foreach ((var shortName, var pathsToSearch) in ModOptions.alternativePartsSplits)
+        if (SplitOptions)
         {
-            List<PenumbraModOption> partMappings = [];
-            for (int i = 0; i < modOptions.Count; i++)
+            foreach ((var shortName, var pathsToSearch) in ModOptions.alternativePartsSplits)
             {
-                (modOptions[i], var matchingModOption) = SplitMappingByRegexInKey(modOptions[i], pathsToSearch, shortName);
-                if (matchingModOption != null)
+                List<PenumbraModOption> partMappings = [];
+                for (int i = 0; i < modOptions.Count; i++)
                 {
-                    partMappings.Add((PenumbraModOption)matchingModOption);
+                    (modOptions[i], var matchingModOption) = SplitMappingByRegexInKey(modOptions[i], pathsToSearch, shortName);
+                    if (matchingModOption != null)
+                    {
+                        partMappings.Add((PenumbraModOption)matchingModOption);
+                    }
+                }
+                if (partMappings.Count > 0)
+                {
+                    modGroups.AddRange(AddMultiOrSingleGroups(partMappings, shortName, optionsName, multi, page));
                 }
             }
-            if (partMappings.Count > 0)
-            {
-                modGroups.AddRange(AddMultiOrSingleGroups(partMappings, shortName, optionsName, multi, page));
-            }
+            modOptions = RemoveEmptyModOptions(modOptions);
         }
-        modOptions = RemoveEmptyModOptions(modOptions);
 
         if (modOptions.Count > 0)
         {

@@ -5,14 +5,18 @@ namespace ModFileBulkEditor.Constants;
 public static class ModAuthor
 {
     public static readonly string Author = "Scar";
-    public static readonly string Version = "1.10.0";
+    public static readonly string Version = "1.10.1";
     public static readonly string metaOutputJSONFile = "meta.json";
     public static readonly int ModFileVersin = 4;
 
     public static readonly string FemaleOutputPath = "E:\\FFXIVModsDT\\[Scar] Statues";
     public static readonly string DollOutputPath = "E:\\FFXIVModsDT\\[Scar] Statues - Dolls";
     public static readonly string IceOutputPath = "E:\\FFXIVModsDT\\[Scar] Statues - Ice";
+    public static readonly string KobaOutputPath = "E:\\FFXIVModsDT\\[Scar] Statues - Koba Addon";
     public static readonly string InputPath = "E:\\ScarMods\\Statues";
+
+    public static readonly string KobaInputPath = "E:\\ScarMods\\Statues\\Koba";
+
 
     public static readonly string CharacterShaderPath = "E:\\ScarMods\\Statues\\character.shpk";
 
@@ -29,29 +33,31 @@ public static class ModAuthor
         "that is unfortunately a side effect of swapping the shaders from skin to character. \n" +
         "To fix that, you will have to remove the vertex colours on the 3D model on a case by case basis. Might be better just to find an upscale somewhere, apologies.\n" +
         "In addition, face paints do not play nicely with the character shader, so please remove them and your vanilla facial tattoos (other facial features should still work though).";
+
+    public static readonly string StatueModAddOnDescription = "Hey! This is a (mostly) script generated add on to Scar's Statue Mod. You can find it [link] here, and the script to generate it [here].";
 }
 
 public static class Folders
 {
-    public static readonly string ModelsFolder = "Model";
-    public static readonly string MaterialsFolder = "Material";
-    public static readonly string NormalsFolder = "Normal";
-    public static readonly string DollMaterialFolder = "Doll Material";
-    public static readonly string ScarFolder = "scar";
-    public static readonly string AdditionalNormalsFolder = "Normals - See Through Addon";
+    public static readonly string Models = "Model";
+    public static readonly string Materials = "Material";
+    public static readonly string Normals = "Normal";
+    public static readonly string DollMaterials = "Doll Material";
+    public static readonly string Scar = "scar";
+    public static readonly string AdditionalNormals = "Normals - See Through Addon";
 
     public static readonly string materialGroupName = "Material";
     public static readonly string baseTexturesGroupName = "Textures";
     public static readonly string requiredFilesGroupName = "Files";
 
-    public static readonly string JadeFolder = "Jade";
-    public static readonly string GoldFolder = "Gold";
-    public static readonly string IronFolder = "Iron";
-    public static readonly string StoneMarbleFolder = "Stone (Marble)";
-    public static readonly string StoneMatteFolder = "Stone (Matte)";
-    public static readonly string LatexFolder = "Latex";
-    public static readonly string IceFolder = "Ice";
-    public static readonly string HologramFolder = "Hologram";
+    public static readonly string Jade = "Jade";
+    public static readonly string Gold = "Gold";
+    public static readonly string Iron = "Iron";
+    public static readonly string StoneMarble = "Stone (Marble)";
+    public static readonly string StoneMatte = "Stone (Matte)";
+    public static readonly string Latex = "Latex";
+    public static readonly string Ice = "Ice";
+    public static readonly string Hologram = "Hologram";
 }
 
 public static class ModOptions
@@ -59,6 +65,7 @@ public static class ModOptions
     public static readonly Dictionary<int, string> PageNames = new(){ 
         { 0, "Materials and Textures" }, 
         { 1, "Required Files" } };
+
     public static readonly string ScarStoneTexturePath = "scar\\texture\\stone_lighter.tex";
     public static readonly string ScarStonex4TexturePath = "scar\\texture\\stone_lighter_x4.tex";
     public static readonly string ScarStoneDarkerTexturePath = "scar\\texture\\stone_darker.tex";
@@ -131,7 +138,7 @@ public static class MaterialOptions
     public static readonly HalfColor jadeHalfDarkerColour = Utils.getHalfColorFromRGB(25, 85, 85);
     public static readonly HalfColor jadeHalfSpecularColour = Utils.getHalfColorFromRGB(172, 254, 187);
     public static readonly HalfColor blackHalfColor = Utils.getHalfColorFromRGB(0, 0, 0);
-    public static readonly HalfColor iceHalfColor = Utils.getHalfColorFromRGB(189, 207, 244);
+    public static readonly HalfColor iceHalfColor = Utils.getHalfColorFromRGB(146, 171, 221);
     public static readonly HalfColor hologramHalfColor = Utils.getHalfColorFromRGB(0, 155, 255);
 
     public static readonly string CharacterPackageName = "character.shpk";
@@ -149,6 +156,23 @@ public static class MaterialOptions
     public static readonly float AlphaThreshold = 1.1f;
     public static readonly float AlphaThresholdDivsorVertexAlpha = 1.0f;
 
+}
+
+public static class Convertors
+{
+    public static readonly Dictionary<string, MaterialConvertor> Defaults = new() {
+        { Folders.StoneMarble,        MaterialConvertors.TurnMaterialStoneMarble },
+        { Folders.StoneMatte,         MaterialConvertors.TurnMaterialStoneMatte },
+        { Folders.Gold,               MaterialConvertors.TurnMaterialGold },
+        { Folders.Iron,               MaterialConvertors.TurnMaterialIron },
+        { Folders.Jade,               MaterialConvertors.TurnMaterialJade },
+        { Folders.Latex,              MaterialConvertors.TurnMaterialWhiteLatex },
+        { Folders.Ice,                MaterialConvertors.TurnMaterialIce }
+    };
+
+    public static readonly Dictionary<string, MaterialConvertor> SeeThroughFolders = new() {
+        { Folders.Hologram, MaterialConvertors.TurnMaterialHologram }
+    };
 }
 
 public static class Mappings
